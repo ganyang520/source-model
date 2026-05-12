@@ -1,0 +1,25 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+target/
+build/
+dist/
+node_modules/
+
+# Claude
+.claude/
+.agent/
+
+# Worktrees
+.worktrees/
+worktrees/
+
+# Archives
+*.zip

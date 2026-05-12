@@ -1,0 +1,35 @@
+<!--pages/mgr/log/log.wxml-->
+<view class="container">
+  <!-- 日志列表 -->
+  <view class="log-list">
+    <view class="log-item card" wx:for="{{logList}}" wx:key="id">
+      <view class="log-header">
+        <view class="log-operator">
+          <view class="operator-icon">👤</view>
+          <view class="operator-name">{{item.operator}}</view>
+        </view>
+        <view class="log-time">{{item.time}}</view>
+      </view>
+      <view class="log-content">
+        <view class="log-type tag tag-{{item.typeClass}}">{{item.typeText}}</view>
+        <view class="log-detail">{{item.content}}</view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{loadingMore}}">
+      <text>加载中...</text>
+    </view>
+    <view class="load-more" wx:elif="{{!hasMore && logList.length > 0}}">
+      <text class="no-more">没有更多了</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{logList.length === 0}}">
+      <text class="empty-text">暂无操作日志</text>
+    </view>
+  </view>
+
+  <!-- 底部导航 -->
+  <nav-buttons showHome="{{true}}" showBack="{{true}}" />
+</view>

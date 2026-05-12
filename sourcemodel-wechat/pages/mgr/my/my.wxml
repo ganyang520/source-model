@@ -1,0 +1,73 @@
+<!--pages/mgr/my/my.wxml-->
+<view class="container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card card">
+    <view class="user-header">
+      <view class="avatar">👤</view>
+      <view class="user-info">
+        <view class="user-name">{{nickName || username || '商业运营人员'}}</view>
+        <view class="role-row">
+          <view class="role-tag">MANAGER</view>
+        </view>
+      </view>
+    </view>
+    <view class="user-detail">
+      <view class="detail-item">
+        <view class="detail-label">用户名</view>
+        <view class="detail-value">{{username || '-'}}</view>
+      </view>
+      <view class="detail-item">
+        <view class="detail-label">角色</view>
+        <view class="detail-value">商业运营人员</view>
+      </view>
+      <view class="detail-item">
+        <view class="detail-label">版本号</view>
+        <view class="detail-value version-text">v{{version}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="menu-list">
+    <view class="menu-card card">
+      <view class="menu-item" bindtap="goToPriceStrategy">
+        <view class="menu-icon">💰</view>
+        <view class="menu-text">电价策略</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="goToChargeStrategy">
+        <view class="menu-icon">🔋</view>
+        <view class="menu-text">充放电策略</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="goToRevenue">
+        <view class="menu-icon">📈</view>
+        <view class="menu-text">收益统计</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="goToRanking">
+        <view class="menu-icon">🏆</view>
+        <view class="menu-text">设备收益排行</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="goToReport">
+        <view class="menu-icon">📋</view>
+        <view class="menu-text">商业报表导出</view>
+        <view class="menu-arrow">›</view>
+      </view>
+      <view class="menu-item" bindtap="goToLog">
+        <view class="menu-icon">📝</view>
+        <view class="menu-text">商业日志</view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="handleLogout">退出登录</button>
+  </view>
+
+  <!-- 底部导航 -->
+  <nav-buttons showHome="{{true}}" />
+</view>

@@ -1,0 +1,46 @@
+<!--pages/mgr/ranking/ranking.wxml-->
+<view class="container">
+  <!-- 时间范围筛选 -->
+  <view class="filter-card card">
+    <view class="filter-row">
+      <text class="filter-label">时间范围</text>
+      <picker mode="selector" range="{{timeRangeOptions}}" value="{{timeRangeIndex}}" bindchange="onTimeRangeChange">
+        <view class="picker-box">
+          <text>{{timeRangeOptions[timeRangeIndex]}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 排行列表 -->
+  <view class="ranking-list">
+    <view
+      class="ranking-item card"
+      wx:for="{{rankingList}}"
+      wx:key="id">
+      <view class="rank-info">
+        <view class="rank-number rank-{{index + 1 <= 3 ? index + 1 : 'default'}}">
+          {{index + 1}}
+        </view>
+        <view class="device-info">
+          <view class="device-name">{{item.deviceName}}</view>
+          <view class="device-code">{{item.deviceCode}}</view>
+        </view>
+      </view>
+      <view class="rank-data">
+        <view class="revenue-amount text-success">¥{{item.revenue}}</view>
+        <view class="health-value {{item.health >= 80 ? 'good' : (item.health >= 60 ? 'warning' : 'poor')}}">
+          健康度 {{item.health}}%
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{rankingList.length === 0}}">
+      <text class="empty-text">暂无排行数据</text>
+    </view>
+  </view>
+
+  <!-- 底部导航 -->
+  <nav-buttons showHome="{{true}}" showBack="{{true}}" />
+</view>

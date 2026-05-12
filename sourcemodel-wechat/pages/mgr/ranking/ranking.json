@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "nav-buttons": "/components/nav-buttons/nav-buttons"
+  },
+  "navigationBarTitleText": "设备收益排行",
+  "enablePullDownRefresh": true
+}

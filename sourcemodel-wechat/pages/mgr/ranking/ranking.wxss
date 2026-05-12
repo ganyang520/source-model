@@ -1,0 +1,121 @@
+.container {
+  padding: 20rpx;
+  padding-bottom: 140rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 筛选卡片 */
+.filter-card {
+  margin-bottom: 20rpx;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-label {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.picker-box {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 64rpx;
+  background-color: #f5f5f5;
+  border-radius: 8rpx;
+  padding: 0 24rpx;
+  font-size: 26rpx;
+  color: #333333;
+}
+
+.picker-arrow {
+  font-size: 20rpx;
+  color: #999999;
+}
+
+/* 排行列表 */
+.ranking-list {
+  padding-bottom: 20rpx;
+}
+
+.ranking-item {
+  margin-bottom: 16rpx;
+}
+
+.rank-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.rank-number {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #ffffff;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.rank-1 { background: linear-gradient(135deg, #ffd700 0%, #ffb800 100%); }
+.rank-2 { background: linear-gradient(135deg, #c0c0c0 0%, #a0a0a0 100%); }
+.rank-3 { background: linear-gradient(135deg, #cd7f32 0%, #b87333 100%); }
+.rank-default { background-color: #d9d9d9; }
+
+.device-info { flex: 1; }
+
+.device-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 4rpx;
+}
+
+.device-code {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.rank-data {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  border-radius: 8rpx;
+}
+
+.revenue-amount {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #52c41a;
+}
+
+.health-value {
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.health-value.good { color: #52c41a; }
+.health-value.warning { color: #faad14; }
+.health-value.poor { color: #f5222d; }
+
+/* 空状态 */
+.empty-state {
+  padding: 80rpx 20rpx;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999999;
+}

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ganmou.mapper.EsDeviceMapper">
+    <!-- 这里写SQL语句 -->
+
+    <select id="getAlertSummary" parameterType="string" resultType="com.ganmou.vo.AlertSummaryVO">
+        select
+        count(*) as totalAlerts,
+        count(case when severity = 'CRITICAL' then 1 end) as criticalCount,
+        count(case when severity = 'WARNING' then 1 end) as warningCount,
+        count(case when readed_status = 1 and severity = 'CRITICAL'then 1 end) as resolvedCriticalCount,
+        count(case when readed_status = 0 and severity = 'CRITICAL' then 1 end) as unresolvedCriticalCount
+        from es_alert_record
+        inner join  es_device_info info
+        on es_alert_record.device_code = info.device_code
+        inner join es_user u
+        on info.primary_user_id = u.id
+        where u.username = #{username}
+    </select>
+
+
+    <select id="getAlertTypeDistribution" parameterType="string" resultType="com.ganmou.vo.AlertTypeDistributionVO">
+        SELECT
+            alert_type,
+            COUNT(*) AS count,
+    ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER(), 2) AS percentage
+        FROM es_alert_record ar
+            INNER JOIN es_device_info di ON ar.device_code = di.device_code
+            INNER JOIN es_user u ON di.primary_user_id = u.id
+        WHERE u.username = #{username}
+        GROUP BY alert_type
+        ORDER BY count DESC;
+    </select>
+
+
+    <select id="getDeviceReport" parameterType="string" resultType="com.ganmou.vo.DeviceReportVO">
+        SELECT
+            di.device_code AS deviceCode,
+            di.device_name AS deviceName,
+            di.region,
+            CASE rt.status
+                WHEN 1 THEN 'RUNNING'
+                WHEN 2 THEN 'STOPPED'
+                WHEN 3 THEN 'ALARM'
+                ELSE 'UNKNOWN'
+                END AS runningStatus,
+            di.health_score AS health,
+            agg.last_alert_time AS lastAlertTime,
+            COALESCE(agg.under_voltage, 0) AS underVoltage_TotalAlertCount,
+            COALESCE(agg.over_voltage, 0) AS overVoltage_TotalAlertCount,
+            COALESCE(agg.under_current, 0) AS underCurrent_TotalAlertCount,
+            COALESCE(agg.over_current, 0) AS overCurrent_TotalAlertCount,
+            agg.latest_remark AS remark
+        FROM es_device_info di
+                 LEFT JOIN (
+            -- 获取每个设备最新的实时状态（按 collect_time 降序取第一条）
+            SELECT dt.device_code, dt.status
+            FROM device_realtime dt
+                     INNER JOIN (
+                SELECT device_code, MAX(collect_time) AS max_time
+                FROM device_realtime
+                GROUP BY device_code
+            ) latest ON dt.device_code = latest.device_code AND dt.collect_time = latest.max_time
+        ) rt ON di.device_code = rt.device_code
+                 LEFT JOIN (
+            SELECT
+                ar.device_code,
+                MAX(ar.alert_time) AS last_alert_time,
+                SUM(CASE WHEN ar.alert_type = 'UNDER_VOLTAGE' THEN 1 ELSE 0 END) AS under_voltage,
+                SUM(CASE WHEN ar.alert_type = 'OVER_VOLTAGE' THEN 1 ELSE 0 END) AS over_voltage,
+                SUM(CASE WHEN ar.alert_type = 'UNDER_CURRENT' THEN 1 ELSE 0 END) AS under_current,
+                SUM(CASE WHEN ar.alert_type = 'OVER_CURRENT' THEN 1 ELSE 0 END) AS over_current,
+                -- 获取最新告警的 remark
+                (SELECT remark FROM es_alert_record ar2
+                 WHERE ar2.device_code = ar.device_code
+                 ORDER BY ar2.alert_time DESC LIMIT 1) AS latest_remark
+            FROM es_alert_record ar
+        GROUP BY ar.device_code
+            ) agg ON di.device_code = agg.device_code
+        WHERE di.primary_user_id = (SELECT id FROM es_user WHERE username = #{username})
+        ORDER BY di.device_code;
+    </select>
+
+</mapper>
