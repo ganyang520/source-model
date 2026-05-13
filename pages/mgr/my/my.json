@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "nav-buttons": "/components/nav-buttons/nav-buttons"
+  },
+  "navigationBarTitleText": "我的"
+}

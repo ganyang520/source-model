@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "nav-buttons": "/components/nav-buttons/nav-buttons"
+  },
+  "navigationBarTitleText": "商业日志",
+  "enablePullDownRefresh": true
+}

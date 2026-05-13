@@ -1,0 +1,89 @@
+<!--pages/ops/deviceDetail/deviceDetail.wxml-->
+<view class="container">
+  <!-- 设备基本信息 -->
+  <view class="device-info-card card">
+    <view class="device-header">
+      <view class="device-name">{{deviceInfo.name}}</view>
+      <view class="status-tag tag tag-{{statusClass}}">
+        {{statusText}}
+      </view>
+    </view>
+    <view class="device-meta">
+      <view class="meta-item">
+        <view class="meta-label">设备编码</view>
+        <view class="meta-value">{{deviceInfo.code}}</view>
+      </view>
+      <view class="meta-item">
+        <view class="meta-label">健康度</view>
+        <view class="meta-value {{healthClass}}">{{deviceInfo.health}}%</view>
+      </view>
+      <view class="meta-item">
+        <view class="meta-label">运行状态</view>
+        <view class="meta-value charge-{{chargeStateClass}}">{{chargeState}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 实时参数 -->
+  <view class="params-card card">
+    <view class="card-title">实时参数</view>
+    <view class="params-grid">
+      <view class="param-item">
+        <view class="param-label">电压</view>
+        <view class="param-value">{{params.voltage}} <text class="param-unit">V</text></view>
+      </view>
+      <view class="param-item">
+        <view class="param-label">电流</view>
+        <view class="param-value">{{params.current}} <text class="param-unit">A</text></view>
+      </view>
+      <view class="param-item">
+        <view class="param-label">功率</view>
+        <view class="param-value">{{params.power}} <text class="param-unit">kW</text></view>
+      </view>
+      <view class="param-item">
+        <view class="param-label">温度</view>
+        <view class="param-value {{tempClass}}">{{params.temperature}} <text class="param-unit">℃</text></view>
+      </view>
+      <view class="param-item">
+        <view class="param-label">SOC</view>
+        <view class="param-value {{socClass}}">{{params.soc}} <text class="param-unit">%</text></view>
+      </view>
+      <view class="param-item">
+        <view class="param-label">SOH</view>
+        <view class="param-value">{{params.soh}} <text class="param-unit">%</text></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史告警 -->
+  <view class="history-alert-card card">
+    <view class="card-title">历史告警（最近 5 条）</view>
+    <view class="alert-list">
+      <view class="alert-item" wx:for="{{historyAlerts}}" wx:key="id">
+        <view class="alert-type {{item.level === 'critical' ? 'text-danger' : 'text-warning'}}">
+          {{item.type}}
+        </view>
+        <view class="alert-time">{{item.time}}</view>
+      </view>
+      <view class="empty-state" wx:if="{{historyAlerts.length === 0}}">
+        <view class="empty-text">暂无历史告警</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 远程控制 -->
+  <view class="control-card card">
+    <view class="card-title">远程控制</view>
+    <view class="control-buttons">
+      <button class="control-btn btn-charge" bindtap="handleControl" data-action="charge">强制充电</button>
+      <button class="control-btn btn-discharge" bindtap="handleControl" data-action="discharge">强制放电</button>
+      <button class="control-btn btn-standby" bindtap="handleControl" data-action="standby">待机</button>
+      <button class="control-btn btn-stop" bindtap="handleControl" data-action="stop">停机</button>
+    </view>
+  </view>
+
+  <!-- 返回按钮 -->
+  <view class="back-section">
+    <button class="back-btn" bindtap="goBack">返回设备列表</button>
+  </view>
+</view>

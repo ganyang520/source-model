@@ -1,0 +1,140 @@
+<!--pages/mgr/home/home.wxml-->
+<view class="page-wrapper">
+
+  <!-- 遮罩层 -->
+  <view class="overlay {{sidebarVisible ? 'show' : ''}}" bindtap="onToggleSidebar"></view>
+
+  <!-- 左侧导航抽屉 -->
+  <view class="sidebar {{sidebarVisible ? 'open' : ''}}">
+    <view class="sidebar-header">
+      <view class="sidebar-logo">📊</view>
+      <view class="sidebar-title">商业运营</view>
+    </view>
+
+    <view class="sidebar-menu">
+      <view class="menu-item {{currentPage === 'home' ? 'active' : ''}}" bindtap="onNavTo" data-page="home">
+        <view class="menu-icon">🏠</view>
+        <view class="menu-text">运营首页</view>
+      </view>
+      <view class="menu-item {{currentPage === 'priceStrategy' ? 'active' : ''}}" bindtap="onNavTo" data-page="priceStrategy">
+        <view class="menu-icon">⚡</view>
+        <view class="menu-text">电价策略</view>
+      </view>
+      <view class="menu-item {{currentPage === 'chargeStrategy' ? 'active' : ''}}" bindtap="onNavTo" data-page="chargeStrategy">
+        <view class="menu-icon">🔋</view>
+        <view class="menu-text">充放电策略</view>
+      </view>
+      <view class="menu-item {{currentPage === 'revenue' ? 'active' : ''}}" bindtap="onNavTo" data-page="revenue">
+        <view class="menu-icon">📈</view>
+        <view class="menu-text">收益报表</view>
+      </view>
+      <view class="menu-item {{currentPage === 'ranking' ? 'active' : ''}}" bindtap="onNavTo" data-page="ranking">
+        <view class="menu-icon">🏆</view>
+        <view class="menu-text">设备排行</view>
+      </view>
+      <view class="menu-item {{currentPage === 'report' ? 'active' : ''}}" bindtap="onNavTo" data-page="report">
+        <view class="menu-icon">📋</view>
+        <view class="menu-text">报表导出</view>
+      </view>
+    </view>
+
+    <view class="sidebar-footer">
+      <view class="menu-item logout" bindtap="onLogout">
+        <view class="menu-icon">🚪</view>
+        <view class="menu-text">退出登录</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <view class="main-content">
+    <!-- 侧边栏切换按钮 -->
+    <view class="toggle-btn" bindtap="onToggleSidebar">
+      <view class="toggle-line"></view>
+      <view class="toggle-line"></view>
+      <view class="toggle-line"></view>
+    </view>
+
+    <!-- 收益统计卡片 -->
+    <view class="revenue-card">
+      <view class="revenue-row">
+        <view class="revenue-item">
+          <view class="revenue-label">今日预估收益</view>
+          <view class="revenue-value">¥{{revenue.today}}</view>
+        </view>
+        <view class="revenue-divider"></view>
+        <view class="revenue-item">
+          <view class="revenue-label">本周累计收益</view>
+          <view class="revenue-value">¥{{revenue.week}}</view>
+        </view>
+        <view class="revenue-divider"></view>
+        <view class="revenue-item">
+          <view class="revenue-label">本月累计收益</view>
+          <view class="revenue-value">¥{{revenue.month}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 快捷入口 -->
+    <view class="entry-card">
+      <view class="card-title">运营管理</view>
+      <view class="entry-grid">
+        <view class="entry-item" bindtap="goToPriceStrategy">
+          <view class="entry-icon-wrap icon-peak">
+            <text class="entry-icon-text">⚡</text>
+          </view>
+          <view class="entry-label">电价策略</view>
+        </view>
+        <view class="entry-item" bindtap="goToChargeStrategy">
+          <view class="entry-icon-wrap icon-flat">
+            <text class="entry-icon-text">🔋</text>
+          </view>
+          <view class="entry-label">充放电策略</view>
+        </view>
+        <view class="entry-item" bindtap="goToRevenue">
+          <view class="entry-icon-wrap icon-valley">
+            <text class="entry-icon-text">📊</text>
+          </view>
+          <view class="entry-label">收益报表</view>
+        </view>
+        <view class="entry-item" bindtap="goToRanking">
+          <view class="entry-icon-wrap icon-rank">
+            <text class="entry-icon-text">🏆</text>
+          </view>
+          <view class="entry-label">设备收益排行</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 收益趋势图 -->
+    <view class="chart-card">
+      <view class="card-title">近七天收益趋势</view>
+      <view class="card-subtitle">单位：元</view>
+      <view class="chart-area" wx:if="{{chartReady}}">
+        <!--
+          echarts 配置预留 (需引入 echarts-for-weixin):
+          option = {
+            xAxis: { type: 'category', data: chartData.map(d => d.label) },
+            yAxis: { type: 'value' },
+            series: [{
+              data: chartData.map(d => d.value),
+              type: 'line',
+              smooth: true,
+              lineStyle: { color: '#1890ff', width: 2 },
+              areaStyle: { color: 'rgba(24,144,255,0.1)' }
+            }]
+          }
+        -->
+        <view class="chart-bars">
+          <view class="chart-bar-col" wx:for="{{chartData}}" wx:key="label">
+            <view class="chart-bar-value">{{item.value}}</view>
+            <view class="chart-bar-wrap">
+              <view class="chart-bar-fill" style="height: {{item.value / chartMax * 100}}%;"></view>
+            </view>
+            <view class="chart-bar-label">{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

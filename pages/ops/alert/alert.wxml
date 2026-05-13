@@ -1,0 +1,80 @@
+<!--pages/ops/alert/alert.wxml-->
+<view class="container">
+  <!-- 筛选器 -->
+  <view class="filter-section card">
+    <view class="filter-row">
+      <view class="filter-label">严重级别：</view>
+      <view class="filter-tabs">
+        <view
+          class="filter-tab {{levelFilter === 'all' ? 'active' : ''}}"
+          bindtap="selectLevel"
+          data-level="all">
+          全部
+        </view>
+        <view
+          class="filter-tab {{levelFilter === 'critical' ? 'active' : ''}}"
+          bindtap="selectLevel"
+          data-level="critical">
+          严重
+        </view>
+        <view
+          class="filter-tab {{levelFilter === 'warning' ? 'active' : ''}}"
+          bindtap="selectLevel"
+          data-level="warning">
+          警告
+        </view>
+      </view>
+    </view>
+    <view class="filter-row">
+      <view class="filter-label">排序方式：</view>
+      <view class="sort-btn" bindtap="toggleSort">
+        {{sortDesc ? '时间倒序' : '时间正序'}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 告警列表 -->
+  <view class="alert-list">
+    <view
+      class="alert-card card"
+      wx:for="{{alertList}}"
+      wx:key="id">
+      <view class="alert-header" bindtap="goToAlertDetail" data-id="{{item.id}}">
+        <view class="alert-device">{{item.deviceName}}</view>
+        <view class="alert-level level-{{item.level}}">
+          {{item.levelText}}
+        </view>
+      </view>
+      <view class="alert-type" bindtap="goToAlertDetail" data-id="{{item.id}}">{{item.type}}</view>
+      <view class="alert-footer">
+        <view class="alert-time">{{item.time}}</view>
+        <view class="alert-status status-{{item.status}}">
+          {{item.statusText}}
+        </view>
+      </view>
+      <view class="alert-actions" wx:if="{{item.status !== 'resolved'}}">
+        <button
+          class="action-btn action-confirm"
+          wx:if="{{item.status === 'pending'}}"
+          bindtap="handleConfirm"
+          data-id="{{item.id}}">
+          确认
+        </button>
+        <button
+          class="action-btn action-resolve"
+          bindtap="handleResolve"
+          data-id="{{item.id}}">
+          解决
+        </button>
+      </view>
+    </view>
+    <view class="empty-state" wx:if="{{alertList.length === 0}}">
+      <view class="empty-text">暂无告警记录</view>
+    </view>
+  </view>
+
+  <!-- 返回首页 -->
+  <view class="back-section">
+    <button class="back-btn" bindtap="goHome">返回首页</button>
+  </view>
+</view>
