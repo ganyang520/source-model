@@ -1,0 +1,27 @@
+server:
+  port: 51609
+
+
+
+# 数据库配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/ganmou_user?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # SQL日志打印
+  mapper-locations: classpath:mapper/*.xml
+  global-config:
+    db-config:
+      id-type: auto # 主键自增
+
+# 日志配置
+logging:
+  level:
+    com.alibaba.nacos: INFO
+    com.alibaba.cloud.nacos: INFO
+    org.springframework.cloud: INFO

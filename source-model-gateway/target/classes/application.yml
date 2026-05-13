@@ -1,0 +1,12 @@
+server:
+  port: 51601
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.252.249:8848
+
+            

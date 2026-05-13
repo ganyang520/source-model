@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: user-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.169.187:8848
+      config:
+        server-addr: 192.168.169.187:8848
+        file-extension: yml
+  redis:
+    host: 192.168.169.187
+    port: 6379
+    database: 0

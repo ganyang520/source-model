@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C \"D:/sourcemodel-fh\" log --oneline -20)",
+      "Bash(git *)",
+      "Bash(mvn test *)",
+      "Bash(mvn compile *)",
+      "Bash(./mvnw compile *)",
+      "Bash(mvn --version)",
+      "Bash(where mvn *)",
+      "Bash(mvn clean *)",
+      "mcp__github__create_repository",
+      "Bash(gh repo *)",
+      "Bash(gh auth *)",
+      "mcp__github__search_repositories"
+    ]
+  }
+}

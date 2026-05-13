@@ -1,0 +1,5 @@
+com\ganmou\Application.class
+com\ganmou\feign\client\EsDeviceClient.class
+com\ganmou\feign\client\EsUserClient.class
+com\ganmou\feign\fallback\EsDeviceFallBack.class
+com\ganmou\feign\fallback\EsUserFallBack.class

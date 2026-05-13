@@ -1,0 +1,12 @@
+server:
+  port: 51610
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # SQL日志打印
+  mapper-locations: classpath:mapper/*.xml
+  global-config:
+    db-config:
+      id-type: auto # 主键自增
+
+

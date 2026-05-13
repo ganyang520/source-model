@@ -1,0 +1,19 @@
+server:
+  port: 51609
+spring:
+  application:
+    name: source-model-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/monitor?useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true&tinyInt1isBit=false&allowPublicKeyRetrieval=true&useInformationSchema=true&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&useLocalSessionState=true&rewriteBatchedStatements=true&allowMultiQu
+    username: root
+    password: root
+    mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+# 必须写在service模块的application.yml里！
+jwt:
+  secret: EnergyStorage2026@Graduation
+  expiration: 86400000
+  refresh-time: 300
+
+
