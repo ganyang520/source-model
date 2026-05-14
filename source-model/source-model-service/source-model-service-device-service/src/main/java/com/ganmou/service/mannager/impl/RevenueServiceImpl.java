@@ -1,5 +1,6 @@
 package com.ganmou.service.mannager.impl;
 
+import cn.hutool.poi.excel.ExcelWriter;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.ganmou.Result;
 import com.ganmou.enums.ResultCode;
@@ -14,8 +15,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayOutputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -224,6 +232,112 @@ public class RevenueServiceImpl implements RevenueService {
         } catch (Exception e) {
             log.error("收益明细查询失败 - 设备: {}, 日期: {}", deviceCode, date, e);
             return Result.error(ResultCode.INTERNAL_SERVER_ERROR, "查询收益明细失败");
+        }
+    }
+
+    /**
+     * 导出收益分析报表（3个Sheet）
+     * Sheet1-收益汇总: 按设备汇总日期范围内的充放电量和收益
+     * Sheet2-设备排行: 按收益降序
+     * Sheet3-收益明细: 逐日逐小时明细
+     */
+    @Override
+    public void exportRevenueReport(HttpServletResponse response, String startDate, String endDate) throws IOException {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        try {
+            Date start = sdf.parse(startDate);
+            Date end = sdf.parse(endDate);
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(end);
+            cal.add(Calendar.DAY_OF_MONTH, 1);
+            Date endPlusOne = cal.getTime();
+
+            // Sheet1: 按设备汇总
+            QueryWrapper<EsRevenueRecord> summaryWrapper = new QueryWrapper<>();
+            summaryWrapper.select("device_code as deviceCode",
+                            "IFNULL(SUM(charge_kwh), 0) as totalChargeKwh",
+                            "IFNULL(SUM(discharge_kwh), 0) as totalDischargeKwh",
+                            "IFNULL(SUM(revenue), 0) as totalRevenue")
+                    .ge("record_date", start)
+                    .lt("record_date", endPlusOne)
+                    .groupBy("device_code")
+                    .orderByDesc("SUM(revenue)");
+            List<Map<String, Object>> summaryList = revenueRecordMapper.selectMaps(summaryWrapper);
+
+            // Sheet2: 设备排行
+            List<Map<String, Object>> rankingList = new ArrayList<>(summaryList);
+
+            // Sheet3: 逐日逐小时明细
+            QueryWrapper<EsRevenueRecord> detailWrapper = new QueryWrapper<>();
+            detailWrapper.select("device_code as deviceCode", "record_date as recordDate",
+                            "record_hour as recordHour", "period_type as periodType",
+                            "charge_kwh as chargeKwh", "discharge_kwh as dischargeKwh",
+                            "price", "revenue")
+                    .ge("record_date", start)
+                    .lt("record_date", endPlusOne)
+                    .orderByAsc("record_date", "record_hour", "device_code");
+            List<Map<String, Object>> detailList = revenueRecordMapper.selectMaps(detailWrapper);
+
+            ExcelWriter writer = new ExcelWriter();
+
+            // Sheet1: 收益汇总
+            writer.setSheet("收益汇总");
+            writer.addHeaderAlias("deviceCode", "设备编码");
+            writer.addHeaderAlias("totalChargeKwh", "充电量(kWh)");
+            writer.addHeaderAlias("totalDischargeKwh", "放电量(kWh)");
+            writer.addHeaderAlias("totalRevenue", "收益(元)");
+            writer.write(summaryList, true);
+            writer.autoSizeColumnAll();
+
+            // Sheet2: 设备排行
+            writer.setSheet("设备排行");
+            writer.addHeaderAlias("deviceCode", "设备编码");
+            writer.addHeaderAlias("totalChargeKwh", "充电量(kWh)");
+            writer.addHeaderAlias("totalDischargeKwh", "放电量(kWh)");
+            writer.addHeaderAlias("totalRevenue", "收益(元)");
+            writer.write(rankingList, true);
+            writer.autoSizeColumnAll();
+
+            // Sheet3: 收益明细
+            writer.setSheet("收益明细");
+            writer.addHeaderAlias("deviceCode", "设备编码");
+            writer.addHeaderAlias("recordDate", "日期");
+            writer.addHeaderAlias("recordHour", "小时");
+            writer.addHeaderAlias("periodType", "时段类型");
+            writer.addHeaderAlias("chargeKwh", "充电量(kWh)");
+            writer.addHeaderAlias("dischargeKwh", "放电量(kWh)");
+            writer.addHeaderAlias("price", "电价(元/kWh)");
+            writer.addHeaderAlias("revenue", "收益(元)");
+            writer.write(detailList, true);
+            writer.autoSizeColumnAll();
+
+            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+            response.setHeader("Content-Disposition", "attachment;filename=Revenue_report.xlsx");
+
+            // 先写入内存
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            writer.flush(baos);
+            writer.close();
+            byte[] excelBytes = baos.toByteArray();
+
+            // 保存到服务器本地 Downloads 目录
+            String filename = "Revenue_report_" + startDate + "_to_" + endDate + ".xlsx";
+            Path downloadPath = Paths.get("C:/Users/Administrator/Downloads", filename);
+            try {
+                Files.createDirectories(downloadPath.getParent());
+                Files.write(downloadPath, excelBytes);
+                log.info("收益报表已保存到: {}", downloadPath);
+            } catch (IOException e) {
+                log.error("保存报表到本地失败: {}", downloadPath, e);
+            }
+
+            response.getOutputStream().write(excelBytes);
+
+            log.info("收益报表导出完成 - 日期范围: {} 至 {}, 设备数: {}, 明细记录数: {}",
+                    startDate, endDate, summaryList.size(), detailList.size());
+        } catch (Exception e) {
+            log.error("收益报表导出失败", e);
+            throw new IOException("导出收益报表失败", e);
         }
     }
 

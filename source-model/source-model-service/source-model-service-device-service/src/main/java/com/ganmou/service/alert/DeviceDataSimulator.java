@@ -64,7 +64,7 @@ public class DeviceDataSimulator {
         } else {
             socChange = (Math.random() - 0.5) * 2.0;
         }
-        double newSoc = Math.max(3.0, Math.min(95.0, currentSoc + socChange));
+        double newSoc = Math.max(15.0, Math.min(95.0, currentSoc + socChange));
         double soc = newSoc / 100.0;
 
         // 2. 根据 SOC 计算电压（线性插值，简化模型）

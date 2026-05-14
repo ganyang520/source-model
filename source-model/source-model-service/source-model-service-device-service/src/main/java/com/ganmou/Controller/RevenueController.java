@@ -1,11 +1,15 @@
 package com.ganmou.Controller;
 
+import com.ganmou.AppJwtUtil;
 import com.ganmou.Result;
 import com.ganmou.service.mannager.RevenueService;
+import io.jsonwebtoken.Claims;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.Map;
 
 @RestController
@@ -15,6 +19,9 @@ public class RevenueController {
 
     @Autowired
     private RevenueService revenueService;
+
+    @Autowired
+    private AppJwtUtil jwtUtil;
 
     /**
      * 收益汇总API
@@ -73,5 +80,25 @@ public class RevenueController {
         Result<Map<String, Object>> result = revenueService.getDetail(deviceCode, date);
         log.info("[/revenue/detail]收益明细接口执行完成 - 状态码: {}", result.getCode());
         return result;
+    }
+
+    /**
+     * 收益报表导出API
+     * 功能：导出指定日期范围的收益分析Excel报表（含收益汇总、设备排行、收益明细三个Sheet）
+     * 调用方：商业运营报表导出页(mgr/report/export)
+     */
+    @GetMapping("/report")
+    public void exportReport(
+            HttpServletResponse response,
+            @RequestParam String startDate,
+            @RequestParam String endDate,
+            @RequestParam String token) throws IOException {
+        Claims claimsBody = jwtUtil.getClaimsBody(token);
+        if (claimsBody == null) {
+            throw new RuntimeException("token已过期，请重新登录后重试");
+        }
+        log.info("调用[/revenue/report]收益报表导出接口 - 日期范围: {} 至 {}, userId: {}", startDate, endDate, claimsBody.get("userId"));
+        revenueService.exportRevenueReport(response, startDate, endDate);
+        log.info("[/revenue/report]收益报表导出完成");
     }
 }
