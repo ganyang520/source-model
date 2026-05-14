@@ -1,0 +1,12 @@
+# JWT配置
+jwt:
+  secret: EnergyStorage2026@Graduation  # 自定义复杂密钥
+  expiration: 86400000  # 24小时，单位毫秒
+  refresh-time: 300  # 最小刷新间隔(S)
+
+# 允许跨域（小程序开发需要）
+spring:
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  

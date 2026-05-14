@@ -1,0 +1,9 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: source-model-feign-api
+  datasource:
+    url: jdbc:mysql://localhost:3306/source_model?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8
+    username: root
+    password: root

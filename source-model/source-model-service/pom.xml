@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ✅ 父模块必须是最顶层 source-model，而不是 source-model-service -->
+    <parent>
+        <groupId>com.ganmou</groupId>
+        <artifactId>source-model</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>source-model-service</artifactId>
+
+
+    <modules>
+        <module>source-model-service-user-service</module>
+        <module>source-model-service-device-service</module>
+    </modules>
+
+    <packaging>pom</packaging>
+
+
+
+</project>

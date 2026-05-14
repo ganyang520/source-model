@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ganmou.mapper.EsAlertRecordMapper">
+    <!-- 这里写SQL语句 -->
+
+    <select id="getAllAlertRecord" parameterType="Integer" resultType="com.ganmou.pojo.EsAlertRecord">
+        select *
+        from es_alert_record ed
+        where ed.device_Code in (select info.device_code
+                                from es_device_info info
+                                inner join es_user u
+                                on info.primary_user_id = u.id
+                                where u.id=#{userId})
+
+    </select>
+
+</mapper>
