@@ -60,7 +60,9 @@ public class DeviceInfoController {
     @GetMapping("deviceReport")
     public void exportDeviceReport(HttpServletResponse response,@RequestParam String token){
         Claims claimsBody = jwtUtil.getClaimsBody(token);
-        log.info("获取设备报表，token: {}", token);
+        if (claimsBody == null) {
+            throw new RuntimeException("无权限：token已过期，请重新登录后重试");
+        }
         log.info("获取设备报表，userid: {}", claimsBody.get("userId"));
         //获取redis中的用户名
         String username = (String) redisTemplate.opsForValue().get("user:token:"+token);

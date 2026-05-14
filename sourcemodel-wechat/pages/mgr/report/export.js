@@ -45,12 +45,48 @@ Page({
       confirmColor: '#52c41a',
       success: (res) => {
         if (res.confirm) {
-          wx.showLoading({ title: '生成报表中...' });
-          setTimeout(() => {
-            wx.hideLoading();
-            wx.showToast({ title: '报表导出成功', icon: 'success', duration: 1500 });
-          }, 1200);
+          this.doExport();
         }
+      }
+    });
+  },
+
+  doExport() {
+    const { startDate, endDate } = this.data;
+    const token = wx.getStorageSync('token');
+    if (!token) {
+      wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
+      return;
+    }
+
+    wx.showLoading({ title: '生成报表中...' });
+
+    wx.downloadFile({
+      url: `http://localhost:51610/revenue/report?startDate=${startDate}&endDate=${endDate}&token=${encodeURIComponent(token)}`,
+      timeout: 30000,
+      success: (res) => {
+        wx.hideLoading();
+        if (res.statusCode === 200) {
+          wx.openDocument({
+            filePath: res.tempFilePath,
+            fileType: 'xlsx',
+            showMenu: true,
+            success: () => {
+              wx.showToast({ title: '报表导出成功', icon: 'success', duration: 1500 });
+            },
+            fail: (err) => {
+              console.error('打开文件失败:', err);
+              wx.showToast({ title: '文件已下载，请在文件管理中查看', icon: 'none' });
+            }
+          });
+        } else {
+          wx.showToast({ title: '导出失败，请重试', icon: 'none' });
+        }
+      },
+      fail: (err) => {
+        wx.hideLoading();
+        console.error('下载失败:', err);
+        wx.showToast({ title: '网络错误，下载失败', icon: 'none' });
       }
     });
   },

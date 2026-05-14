@@ -15,16 +15,9 @@ Page({
     searchValue: '',
     hasSearched: false,
     showAlertModal: false,
-    alertTypeOptions: ['欠压告警', '过压告警', '欠流告警', '过流告警', '过热告警', '温度告警'],
-    alertSeverityOptions: ['严重', '警告', '一般'],
     alertForm: {
       deviceCode: '',
-      deviceName: '',
-      alertTypeIndex: 0,
-      severityIndex: 0,
-      alertValue: '',
-      thresholdValue: '',
-      remark: ''
+      deviceName: ''
     }
   },
 
@@ -321,12 +314,7 @@ Page({
       showAlertModal: true,
       alertForm: {
         deviceCode,
-        deviceName,
-        alertTypeIndex: 0,
-        severityIndex: 0,
-        alertValue: '',
-        thresholdValue: '',
-        remark: ''
+        deviceName
       }
     });
   },
@@ -337,61 +325,44 @@ Page({
 
   noop() {},
 
-  onAlertTypeChange(e) {
-    this.setData({ 'alertForm.alertTypeIndex': parseInt(e.detail.value) });
-  },
-
-  onAlertSeverityChange(e) {
-    this.setData({ 'alertForm.severityIndex': parseInt(e.detail.value) });
-  },
-
-  onAlertValueInput(e) {
-    this.setData({ 'alertForm.alertValue': e.detail.value });
-  },
-
-  onThresholdValueInput(e) {
-    this.setData({ 'alertForm.thresholdValue': e.detail.value });
-  },
-
-  onRemarkInput(e) {
-    this.setData({ 'alertForm.remark': e.detail.value });
-  },
-
   async submitAlert() {
-    const { alertForm, alertTypeOptions, alertSeverityOptions } = this.data;
+    const { alertForm } = this.data;
 
-    if (!alertForm.alertValue) {
-      wx.showToast({ title: '请输入触发值', icon: 'none' });
-      return;
-    }
-    if (!alertForm.thresholdValue) {
-      wx.showToast({ title: '请输入阈值', icon: 'none' });
-      return;
-    }
+    const alertTypes = ['UNDER_VOLTAGE', 'OVER_VOLTAGE', 'UNDER_CURRENT', 'OVER_CURRENT', 'WARM_TEMP', 'OVER_TEMP'];
+    const severities = ['CRITICAL', 'WARNING', 'INFO'];
+    const defaultValues = {
+      UNDER_VOLTAGE: { value: 210, threshold: 220 },
+      OVER_VOLTAGE: { value: 510, threshold: 480 },
+      UNDER_CURRENT: { value: 5, threshold: 10 },
+      OVER_CURRENT: { value: 120, threshold: 100 },
+      WARM_TEMP: { value: 42, threshold: 40 },
+      OVER_TEMP: { value: 52, threshold: 45 }
+    };
 
-    const alertTypeMap = ['UNDER_VOLTAGE', 'OVER_VOLTAGE', 'UNDER_CURRENT', 'OVER_CURRENT', 'WARM_TEMP', 'OVER_TEMP'];
-    const severityMap = ['CRITICAL', 'WARNING', 'INFO'];
+    const alertType = alertTypes[Math.floor(Math.random() * alertTypes.length)];
+    const severity = severities[Math.floor(Math.random() * severities.length)];
+    const defaults = defaultValues[alertType];
 
     const body = {
       deviceCode: alertForm.deviceCode,
-      alertType: alertTypeMap[alertForm.alertTypeIndex],
-      severity: severityMap[alertForm.severityIndex],
-      alertValue: parseFloat(alertForm.alertValue),
-      thresholdValue: parseFloat(alertForm.thresholdValue),
-      remark: alertForm.remark || ''
+      alertType: alertType,
+      severity: severity,
+      alertValue: defaults.value,
+      thresholdValue: defaults.threshold,
+      remark: '手动生成测试告警'
     };
 
     try {
       const res = await post('/alert/create', { data: body }, 'device');
       if (res.code === 200) {
-        wx.showToast({ title: '告警已创建', icon: 'success' });
+        wx.showToast({ title: '告警已生成', icon: 'success' });
         this.hideCreateAlert();
       } else {
-        wx.showToast({ title: res.message || '创建失败', icon: 'none' });
+        wx.showToast({ title: res.message || '生成失败', icon: 'none' });
       }
     } catch (error) {
-      console.error('创建告警失败:', error);
-      wx.showToast({ title: '创建失败', icon: 'none' });
+      console.error('生成告警失败:', error);
+      wx.showToast({ title: '生成失败', icon: 'none' });
     }
   },
 

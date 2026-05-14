@@ -94,7 +94,8 @@ public class DigitalSimulationConfig {
             };
 
             // 根据滞回逻辑 + SOC 确定充放电方向
-            double currentSoc = realtime.getSoc() != null ? realtime.getSoc().doubleValue() : 50.0;
+            // SOC在数据库中存储为0-1小数，需转为0-100百分比给仿真引擎
+            double currentSoc = realtime.getSoc() != null ? realtime.getSoc().doubleValue() * 100.0 : 50.0;
             int previousRunningStatus = realtime.getRunningStatus() != null ? realtime.getRunningStatus() : 0;
             int strategyDirection = determineDirection(chargeStrategies, deviceCode, currentSoc, previousRunningStatus);
 
@@ -249,8 +250,8 @@ public class DigitalSimulationConfig {
 
         if (isNightChargeWindow) {
             // 凌晨充电窗口特殊策略
-            if (currentSoc < 5) {
-                return 1; // SOC极低，强制充电保护电池
+            if (currentSoc < 15) {
+                return 1; // SOC较低，强制充电保护电池
             }
             int hash = Math.abs(deviceCode.hashCode()) % 100;
             if (hash < 20 && currentSoc > 30) {
@@ -263,11 +264,11 @@ public class DigitalSimulationConfig {
             // 当前在充电：充到75%再转放电
             return currentSoc >= 75 ? -1 : 1;
         } else if (previousRunningStatus == RunningMode.DISCHARGING.getCode()) {
-            // 当前在放电：放到10%再转充电
-            return currentSoc <= 10 ? 1 : -1;
+            // 当前在放电：放到25%再转充电
+            return currentSoc <= 25 ? 1 : -1;
         } else {
             // 待机/停机：按SOC决定初始方向
-            return currentSoc < 10 ? 1 : -1;
+            return currentSoc < 25 ? 1 : -1;
         }
     }
 

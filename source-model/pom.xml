@@ -31,7 +31,7 @@
         <!-- 第三方依赖版本 -->
         <mybatis.plus.version>3.4.3</mybatis.plus.version>
         <mysql.version>8.0.28</mysql.version>
-        <lombok.version>1.18.22</lombok.version>
+        <lombok.version>1.18.36</lombok.version>
         <fastjson.version>1.2.76</fastjson.version>
         <jackson.version>2.11.4</jackson.version>
         <commons.lang3.version>3.11</commons.lang3.version>

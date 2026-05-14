@@ -70,31 +70,14 @@ Page({
         });
         this.updateStatus(realtime.status, realtime.health);
       } else {
-        this.loadMockRealtimeData();
+        wx.showToast({ title: '获取实时数据失败', icon: 'none' });
       }
     } catch (error) {
       console.error('加载设备数据失败:', error);
-      this.loadMockRealtimeData();
+      wx.showToast({ title: '网络错误，请下拉刷新', icon: 'none' });
     }
 
     this.loadHistoryAlerts();
-  },
-
-  loadMockRealtimeData() {
-    this.setData({
-      params: {
-        voltage: 398.5,
-        current: 42.3,
-        power: 16.8,
-        temperature: 38,
-        soc: 72,
-        soh: 94.5
-      },
-      RunningStatus: 1,
-      chargeState: '充电',
-      chargeStateClass: 'charging'
-    });
-    this.updateStatus(1, 94.5);
   },
 
   async loadDeviceBaseInfo(deviceId) {
@@ -123,46 +106,62 @@ Page({
             }
           });
         } else {
-          this.setMockDeviceInfo(deviceId);
+          wx.showToast({ title: '未找到该设备', icon: 'none' });
         }
       } else {
-        this.setMockDeviceInfo(deviceId);
+        wx.showToast({ title: '获取设备信息失败', icon: 'none' });
       }
     } catch (error) {
       console.error('加载设备信息失败:', error);
-      this.setMockDeviceInfo(deviceId);
+      wx.showToast({ title: '网络错误', icon: 'none' });
     }
   },
 
-  setMockDeviceInfo(deviceId) {
-    this.setData({
-      deviceId: deviceId || 1,
-      deviceCode: 'DEV-2026-001',
-      deviceInfo: {
-        name: '储能柜#01',
-        code: 'DEV-2026-001',
-        status: 'online',
-        health: 94.5,
-        model: 'ESM-2000',
-        region: '华南区域'
+  async loadHistoryAlerts() {
+    const { deviceCode } = this.data;
+    if (!deviceCode) return;
+
+    try {
+      const userInfo = wx.getStorageSync('userInfo');
+      if (!userInfo || !userInfo.userId) return;
+
+      const res = await get(`/alert/getall/${userInfo.userId}`, {}, 'device');
+      if (res.code === 200 && res.data && res.data.alertRecords) {
+        const typeMap = {
+          UNDER_VOLTAGE: '欠压告警',
+          OVER_VOLTAGE: '过压告警',
+          UNDER_CURRENT: '欠流告警',
+          OVER_CURRENT: '过流告警',
+          OVER_TEMP: '温度告警',
+          WARM_TEMP: '过热告警'
+        };
+        const levelMap = {
+          CRITICAL: 'critical',
+          WARNING: 'warning',
+          INFO: 'warning'
+        };
+
+        const alerts = res.data.alertRecords
+          .filter(r => r.deviceCode === deviceCode)
+          .slice(0, 5)
+          .map(r => ({
+            id: r.id,
+            type: typeMap[r.alertType] || r.alertType,
+            level: levelMap[r.severity] || 'warning',
+            time: this.formatTime(r.alertTime)
+          }));
+
+        this.setData({ historyAlerts: alerts });
       }
-    });
+    } catch (error) {
+      console.error('加载历史告警失败:', error);
+      this.setData({ historyAlerts: [] });
+    }
   },
 
-  loadHistoryAlerts() {
-    const now = Date.now();
-    const mockAlerts = [
-      { id: 1, type: '温度告警', level: 'critical', time: this.formatRelativeTime(now - 2 * 3600000) },
-      { id: 2, type: '过压告警', level: 'warning', time: this.formatRelativeTime(now - 8 * 3600000) },
-      { id: 3, type: '过流告警', level: 'critical', time: this.formatRelativeTime(now - 24 * 3600000) },
-      { id: 4, type: '欠压告警', level: 'warning', time: this.formatRelativeTime(now - 48 * 3600000) },
-      { id: 5, type: '温度告警', level: 'warning', time: this.formatRelativeTime(now - 72 * 3600000) }
-    ];
-    this.setData({ historyAlerts: mockAlerts });
-  },
-
-  formatRelativeTime(timestamp) {
-    const date = new Date(timestamp);
+  formatTime(dateStr) {
+    if (!dateStr) return '未知时间';
+    const date = new Date(dateStr);
     const year = date.getFullYear();
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const day = date.getDate().toString().padStart(2, '0');
@@ -173,17 +172,34 @@ Page({
   },
 
   updateStatus(statusCode, health) {
-    let status = 'offline';
-    if (statusCode === 1) status = 'online';
-    else if (statusCode === 2) status = 'offline';
-    else if (statusCode === 3) status = 'alert';
+    const statusMap = {
+      1: 'online',
+      2: 'stopped',
+      3: 'alert'
+    };
+    const statusTextMap = {
+      1: '在线',
+      2: '停机',
+      3: '告警'
+    };
+    const status = statusMap[statusCode] || 'offline';
+    const statusText = statusTextMap[statusCode] || '未知';
+    const statusClass = statusCode === 1 ? 'success' : statusCode === 2 ? 'warning' : 'danger';
 
     const chargeMap = {
       0: { text: '待机', class: 'standby' },
       1: { text: '充电', class: 'charging' },
       2: { text: '放电', class: 'discharging' }
     };
-    const chargeState = chargeMap[this.data.RunningStatus] || chargeMap[0];
+    // 停机或告警时，显示对应状态而非充放电状态
+    let chargeState;
+    if (statusCode === 2) {
+      chargeState = { text: '停机', class: 'standby' };
+    } else if (statusCode === 3) {
+      chargeState = { text: '告警', class: 'standby' };
+    } else {
+      chargeState = chargeMap[this.data.RunningStatus] || chargeMap[0];
+    }
 
     let healthClass = 'good';
     if (health < 60) healthClass = 'poor';
@@ -202,6 +218,8 @@ Page({
         status: status,
         health: health
       },
+      statusClass: statusClass,
+      statusText: statusText,
       chargeState: chargeState.text,
       chargeStateClass: chargeState.class,
       healthClass: healthClass,
@@ -224,42 +242,34 @@ Page({
 
     const confirmColor = action === 'stop' ? '#f5222d' : (action === 'standby' ? '#faad14' : '#1890ff');
 
+    const that = this;
     wx.showModal({
       title: '确认操作',
       content: `确定要执行「${actionInfo.text}」操作吗？`,
       confirmColor: confirmColor,
-      success: async (res) => {
+      success: function (res) {
         if (res.confirm) {
-          try {
-            const controlRes = await put(`/device/devicerealtime/adjuststatus`, {
-              deviceCode: this.data.deviceCode,
-              runningStatus: actionInfo.runningStatus
-            }, 'device');
+          // 先乐观更新前端显示
+          const rs = actionInfo.runningStatus;
+          const st = rs === 3 ? 2 : 1; // 停机→status=2, 其他→status=1
+          that.updateStatus(st, that.data.deviceInfo.health);
+          that.setData({ RunningStatus: rs });
 
-            if (controlRes.code === 200) {
-              wx.showToast({
-                title: `「${actionInfo.text}」指令已发送`,
-                icon: 'success'
-              });
-              setTimeout(() => {
-                this.loadDeviceData();
-              }, 1000);
-            } else {
-              wx.showToast({
-                title: `「${actionInfo.text}」指令已发送`,
-                icon: 'success'
-              });
-              setTimeout(() => {
-                this.loadDeviceData();
-              }, 1000);
+          put(`/device/devicerealtime/adjuststatus`, {
+            data: {
+              deviceCode: that.data.deviceCode,
+              runningStatus: rs
             }
-          } catch (error) {
+          }, 'device').then(function () {
+            wx.showToast({ title: `「${actionInfo.text}」指令已发送`, icon: 'success' });
+            setTimeout(function () {
+              that.loadDeviceData();
+            }, 800);
+          }).catch(function (error) {
             console.error('控制失败:', error);
-            wx.showToast({
-              title: `「${actionInfo.text}」指令已发送`,
-              icon: 'success'
-            });
-          }
+            wx.showToast({ title: '操作失败，请重试', icon: 'none' });
+            that.loadDeviceData();
+          });
         }
       }
     });
@@ -276,8 +286,9 @@ Page({
   getStatusText(status) {
     const map = {
       online: '在线',
-      offline: '离线',
-      alert: '告警'
+      stopped: '停机',
+      alert: '告警',
+      offline: '离线'
     };
     return map[status] || '未知';
   },

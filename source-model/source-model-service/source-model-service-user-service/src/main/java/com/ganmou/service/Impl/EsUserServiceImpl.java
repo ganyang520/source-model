@@ -38,8 +38,8 @@ public class EsUserServiceImpl implements EsUserService {
 
     //缓存用户token
     private static final String USER_CACHE_KEY_PREFIX = "user:token:";
-    // 缓存10分钟，避免数据永远不更新
-    private static final long CACHE_EXPIRE_MINUTES = 10;
+    // 缓存与JWT过期时间一致（1天），确保Redis兜底在token有效期内可用
+    private static final long CACHE_EXPIRE_MINUTES = 1440;
     @Override
     public Result<Map<String, Object>> getOne(EsUser user) {
         //先判断是否有未输入的值

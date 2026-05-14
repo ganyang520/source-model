@@ -2,6 +2,8 @@ package com.ganmou.service.mannager;
 
 import com.ganmou.Result;
 
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.Map;
 
 public interface RevenueService {
@@ -33,4 +35,12 @@ public interface RevenueService {
      * @return 该设备当日的逐小时收益明细
      */
     Result<Map<String, Object>> getDetail(String deviceCode, String date);
+
+    /**
+     * 导出收益分析报表（Excel）
+     * @param response HTTP响应
+     * @param startDate 开始日期 yyyy-MM-dd
+     * @param endDate 结束日期 yyyy-MM-dd
+     */
+    void exportRevenueReport(HttpServletResponse response, String startDate, String endDate) throws IOException;
 }

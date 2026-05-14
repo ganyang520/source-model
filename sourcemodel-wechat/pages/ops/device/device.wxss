@@ -368,6 +368,13 @@
   border-radius: 8rpx;
 }
 
+.form-tip {
+  font-size: 22rpx;
+  color: #999999;
+  padding: 16rpx 0;
+  line-height: 1.6;
+}
+
 .picker-box {
   display: flex;
   align-items: center;

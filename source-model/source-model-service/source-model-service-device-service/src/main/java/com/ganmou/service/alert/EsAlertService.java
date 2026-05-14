@@ -22,4 +22,7 @@ public interface EsAlertService {
 
     //告警页面查找设备告警信息
     Result<Map<String,Object>> searchAlertRecordByDeviceCode(DeviceSearchDto deviceSearchDto);
+
+    //获取单条告警详情
+    Result<Map<String,Object>> getAlertById(Integer alertId);
 }

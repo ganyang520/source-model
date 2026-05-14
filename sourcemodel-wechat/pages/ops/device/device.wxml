@@ -136,40 +136,11 @@
           <view class="form-label">目标设备</view>
           <view class="form-value">{{alertForm.deviceCode}}（{{alertForm.deviceName}}）</view>
         </view>
-        <view class="form-item">
-          <view class="form-label">告警类型</view>
-          <picker mode="selector" range="{{alertTypeOptions}}" value="{{alertForm.alertTypeIndex}}" bindchange="onAlertTypeChange">
-            <view class="picker-box">
-              <text>{{alertTypeOptions[alertForm.alertTypeIndex]}}</text>
-              <text class="picker-arrow">▼</text>
-            </view>
-          </picker>
-        </view>
-        <view class="form-item">
-          <view class="form-label">严重级别</view>
-          <picker mode="selector" range="{{alertSeverityOptions}}" value="{{alertForm.severityIndex}}" bindchange="onAlertSeverityChange">
-            <view class="picker-box">
-              <text>{{alertSeverityOptions[alertForm.severityIndex]}}</text>
-              <text class="picker-arrow">▼</text>
-            </view>
-          </picker>
-        </view>
-        <view class="form-item">
-          <view class="form-label">触发值</view>
-          <input class="form-input" type="digit" value="{{alertForm.alertValue}}" bindinput="onAlertValueInput" placeholder="如：48.5"/>
-        </view>
-        <view class="form-item">
-          <view class="form-label">阈值</view>
-          <input class="form-input" type="digit" value="{{alertForm.thresholdValue}}" bindinput="onThresholdValueInput" placeholder="如：45.0"/>
-        </view>
-        <view class="form-item">
-          <view class="form-label">备注</view>
-          <input class="form-input" value="{{alertForm.remark}}" bindinput="onRemarkInput" placeholder="可选：告警备注说明"/>
-        </view>
+        <view class="form-tip">系统将随机生成一条告警记录（随机类型、随机级别、合理阈值），用于测试告警功能。</view>
       </view>
       <view class="alert-modal-footer">
         <button class="modal-btn cancel-btn" bindtap="hideCreateAlert">取消</button>
-        <button class="modal-btn submit-btn" bindtap="submitAlert">提交告警</button>
+        <button class="modal-btn submit-btn" bindtap="submitAlert">生成告警</button>
       </view>
     </view>
   </view>

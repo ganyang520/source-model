@@ -18,6 +18,7 @@ import com.ganmou.strage.DeviceSearchStrage;
 import com.ganmou.vo.AlertSummaryVO;
 import com.ganmou.vo.AlertTypeDistributionVO;
 import com.ganmou.vo.DeviceReportVO;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,11 +26,17 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 @Service
+@Slf4j
 @Transactional("")
 public class EsDeviceServiceImpl implements EsDeviceService {
 
@@ -138,6 +145,15 @@ public class EsDeviceServiceImpl implements EsDeviceService {
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public Result<Map<String, Object>> adjustDeviceStatus(DeviceRealtime deviceRealtime) {
         if (deviceRealtime != null) {
+            // runningStatus 影响设备 status: 停机→status=2, 其他→status=1
+            Integer rs = deviceRealtime.getRunningStatus();
+            if (rs != null) {
+                if (rs == 3) {
+                    deviceRealtime.setStatus(2); // 停机
+                } else {
+                    deviceRealtime.setStatus(1); // 运行
+                }
+            }
             LambdaUpdateWrapper<DeviceRealtime> wrapper = new LambdaUpdateWrapper<>();
             wrapper.eq(DeviceRealtime::getDeviceCode, deviceRealtime.getDeviceCode());
             int result = esDeviceRealTimeMapper.update(deviceRealtime, wrapper);
@@ -199,11 +215,27 @@ public class EsDeviceServiceImpl implements EsDeviceService {
         // 自动调整列宽
         writer.autoSizeColumnAll();
 
-        // 3. 输出到响应
+        // 先写入内存
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        writer.flush(baos);
+        writer.close();
+        byte[] excelBytes = baos.toByteArray();
+
+        // 保存到服务器本地 Downloads 目录
+        String dateStr = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+        Path downloadPath = Paths.get("C:/Users/Administrator/Downloads", "DeviceAlert_report_" + dateStr + ".xlsx");
+        try {
+            Files.createDirectories(downloadPath.getParent());
+            Files.write(downloadPath, excelBytes);
+            log.info("设备报表已保存到: {}", downloadPath);
+        } catch (IOException e) {
+            log.error("保存设备报表到本地失败: {}", downloadPath, e);
+        }
+
+        // 输出到响应
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment;filename=DeviceAlert_report.xlsx");
-        writer.flush(response.getOutputStream());
-        writer.close();
+        response.getOutputStream().write(excelBytes);
 
     }
 

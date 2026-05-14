@@ -50,4 +50,10 @@ public class DeviceAlertCtroller {
         return esAlertService.createAlert(alertRecord);
     }
 
+    @GetMapping("detail/{alertId}")
+    public Result<Map<String,Object>> getAlertDetail(@PathVariable("alertId") Integer alertId) {
+        log.info("获取告警详情，告警Id为：{}", alertId);
+        return esAlertService.getAlertById(alertId);
+    }
+
 }

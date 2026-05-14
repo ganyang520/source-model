@@ -18,6 +18,18 @@ Page({
       chargeState: '待机'
     },
     alertList: [],
+    deviceLists: {
+      running: [],
+      alertStop: [],
+      charging: [],
+      discharging: []
+    },
+    expandedSections: {
+      running: true,
+      alertStop: true,
+      charging: false,
+      discharging: false
+    },
     userInfo: null,
     allDevices: [],
     hasRealTimeData: false,
@@ -76,15 +88,14 @@ Page({
   },
 
   /**
-   * 刷新实时数据（摘要统计 + 告警列表）
+   * 刷新实时数据（摘要统计 + 告警列表 + 设备分类）
    */
   async refreshRealtimeData() {
     const { allDevices, userInfo } = this.data;
     if (!allDevices || allDevices.length === 0) return;
 
     try {
-      // 获取最新的设备实时数据以计算汇总统计（后台轮询，静默请求）
-      const params = await this.calculateParams(allDevices, true);
+      const result = await this.fetchAndCategorize(allDevices, true);
 
       // 重新获取告警列表
       let alertList = [];
@@ -99,7 +110,8 @@ Page({
       const alarmData = this.calculateAlarmData(allDevices);
 
       this.setData({
-        params: params,
+        params: result.params,
+        deviceLists: result.deviceLists,
         alertList: alertList,
         alarmData: alarmData,
         hasRealTimeData: true
@@ -161,15 +173,16 @@ Page({
         alertList = this.formatAlertList(alertsRes.data.alertRecords);
       }
 
-      // 获取设备实时数据以计算汇总统计
-      const params = await this.calculateParams(deviceList);
+      // 获取设备实时数据并分类
+      const result = await this.fetchAndCategorize(deviceList);
 
       // 计算设备状态统计
       const alarmData = this.calculateAlarmData(deviceList);
 
       this.setData({
         alarmData: alarmData,
-        params: params,
+        params: result.params,
+        deviceLists: result.deviceLists,
         alertList: alertList,
         hasRealTimeData: true
       });
@@ -224,7 +237,8 @@ Page({
         description: this.getAlertDescription(record.alertType, record.alertValue, record.thresholdValue),
         time: this.formatTime(record.alertTime),
         level: levelMap[record.severity] || record.severity || '一般',
-        severity: record.severity
+        severity: record.severity,
+        readedStatus: record.readedStatus || 0
       };
     });
   },
@@ -288,7 +302,7 @@ Page({
     });
 
     const { alertList } = this.data;
-    unhandled = alertList.filter(a => a.severity === 'CRITICAL').length;
+    unhandled = alertList.filter(a => a.readedStatus === 0).length;
 
     return {
       unhandled: unhandled,
@@ -298,57 +312,54 @@ Page({
   },
 
   /**
-   * 计算实时运行参数
+   * 获取所有设备实时数据，计算汇总参数并按状态分类
    */
-  async calculateParams(deviceList, silent = false) {
+  async fetchAndCategorize(deviceList, silent = false) {
     if (!deviceList || deviceList.length === 0) {
-      return this.getDefaultParams();
+      return { params: this.getDefaultParams(), deviceLists: { running: [], alertStop: [], charging: [], discharging: [] } };
     }
 
-    // 获取所有设备的实时数据（并行请求）
     const realtimeList = [];
+    const deviceMap = new Map(); // deviceCode -> deviceInfo
     for (const device of deviceList) {
+      deviceMap.set(device.deviceCode, device);
       try {
         const res = await get(`/device/devicerealtime/${device.deviceCode}`, { silent }, 'device');
         if (res.code === 200 && res.data && res.data.deviceRealTime) {
-          realtimeList.push(res.data.deviceRealTime);
+          realtimeList.push({
+            ...res.data.deviceRealTime,
+            deviceName: device.deviceName,
+            deviceCode: device.deviceCode,
+            health: device.healthScore || 0
+          });
         }
       } catch (error) {
-        console.error(`获取设备 ${device.deviceCode} 实时数据失败:`, error);
+        // silent
       }
     }
 
     if (realtimeList.length === 0) {
-      return this.getDefaultParams();
+      return { params: this.getDefaultParams(), deviceLists: { running: [], alertStop: [], charging: [], discharging: [] } };
     }
 
-    let totalPower = 0;
-    let totalSoc = 0;
-    let totalTemperature = 0;
-    let voltageSum = 0;
-    let voltageCount = 0;
-
-    let chargeCount = 0;
-    let dischargeCount = 0;
-    let standbyCount = 0;
+    // 计算汇总参数
+    let totalPower = 0, totalSoc = 0, totalTemperature = 0, totalHealth = 0;
+    let voltageSum = 0, voltageCount = 0;
+    let chargeCount = 0, dischargeCount = 0, standbyCount = 0;
 
     realtimeList.forEach(data => {
       totalPower += data.power || 0;
-      totalSoc += data.soc || 0;
+      totalSoc += (data.soc || 0) * 100; // 0-1 转百分比
       totalTemperature += data.temperature || 0;
+      totalHealth += data.health || 0;
 
       if (data.voltage) {
         voltageSum += data.voltage;
         voltageCount++;
       }
-
-      if (data.runningStatus === 1) {
-        chargeCount++;
-      } else if (data.runningStatus === 2) {
-        dischargeCount++;
-      } else {
-        standbyCount++;
-      }
+      if (data.runningStatus === 1) chargeCount++;
+      else if (data.runningStatus === 2) dischargeCount++;
+      else standbyCount++;
     });
 
     const count = realtimeList.length;
@@ -358,19 +369,50 @@ Page({
     const frequency = 50.0 + (Math.random() - 0.5) * 0.2;
 
     let chargeState = 'standby';
-    if (chargeCount > dischargeCount && chargeCount > standbyCount) {
-      chargeState = 'charging';
-    } else if (dischargeCount > chargeCount && dischargeCount > standbyCount) {
-      chargeState = 'discharging';
-    }
+    if (chargeCount > dischargeCount && chargeCount > standbyCount) chargeState = 'charging';
+    else if (dischargeCount > chargeCount && dischargeCount > standbyCount) chargeState = 'discharging';
 
-    return this.formatParams({
+    const params = this.formatParams({
       frequency: parseFloat(frequency.toFixed(2)),
       power: parseFloat(totalPower.toFixed(1)),
       soc: parseInt(avgSoc),
       temperature: parseInt(avgTemperature),
       chargeState: chargeState
     });
+
+    // 按4个类别分类设备
+    const running = [];    // 正常运行 (status=1)
+    const alertStop = [];  // 告警或停机 (status=2或3)
+    const charging = [];   // 充电中 (runningStatus=1)
+    const discharging = [];// 放电中 (runningStatus=2)
+
+    realtimeList.forEach(data => {
+      const item = {
+        deviceCode: data.deviceCode,
+        deviceName: data.deviceName || data.deviceCode,
+        soc: Math.round((data.soc || 0) * 100),
+        power: parseFloat((data.power || 0).toFixed(1)),
+        temperature: parseInt(data.temperature || 0),
+        runningStatus: data.runningStatus || 0,
+        status: data.status || 1,
+        health: data.health || 0,
+        voltage: parseFloat((data.voltage || 0).toFixed(1))
+      };
+
+      // 正常运行: status=1(运行中)
+      if (data.status === 1) running.push(item);
+      // 告警/停机: status=2(停机) 或 status=3(告警)
+      if (data.status === 2 || data.status === 3) alertStop.push(item);
+      // 充电: runningStatus=1
+      if (data.runningStatus === 1) charging.push(item);
+      // 放电: runningStatus=2
+      if (data.runningStatus === 2) discharging.push(item);
+    });
+
+    return {
+      params,
+      deviceLists: { running, alertStop, charging, discharging }
+    };
   },
 
   /**
@@ -441,7 +483,8 @@ Page({
       home: '/pages/ops/home/home',
       my: '/pages/ops/my/my',
       device: '/pages/ops/device/device',
-      alert: '/pages/ops/alert/alert'
+      alert: '/pages/ops/alert/alert',
+      report: '/pages/ops/report/report'
     };
     const url = routes[page];
     this.setData({ sidebarVisible: false });
@@ -466,6 +509,30 @@ Page({
   onViewAllDevices() {
     wx.navigateTo({
       url: '/pages/ops/device/device'
+    });
+  },
+
+  /**
+   * 跳转到设备详情
+   */
+  onDeviceTap(e) {
+    const deviceCode = e.currentTarget.dataset.deviceCode;
+    const { allDevices } = this.data;
+    const device = allDevices.find(d => d.deviceCode === deviceCode);
+    const deviceId = device ? device.id : '';
+    wx.navigateTo({
+      url: `/pages/ops/deviceDetail/deviceDetail?id=${deviceId}`
+    });
+  },
+
+  /**
+   * 展开/收起设备分类
+   */
+  onToggleSection(e) {
+    const section = e.currentTarget.dataset.section;
+    const expanded = !this.data.expandedSections[section];
+    this.setData({
+      [`expandedSections.${section}`]: expanded
     });
   },
 
