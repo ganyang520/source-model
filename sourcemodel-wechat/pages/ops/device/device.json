@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "设备列表",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true,
+  "usingComponents": {}
+}

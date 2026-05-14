@@ -1,0 +1,121 @@
+<!--pages/mgr/priceStrategy/priceStrategy.wxml-->
+<view class="container">
+  <!-- 时段电价概览 -->
+  <view class="summary-card">
+    <view class="summary-row">
+      <block wx:for="{{summaryList}}" wx:key="periodType">
+        <view class="summary-item {{item.periodType}}">
+          <view class="summary-tag">{{item.tag}}</view>
+          <view class="summary-price">¥{{item.avgPrice}}</view>
+          <view class="summary-range" wx:for="{{item.ranges}}" wx:for-item="range" wx:key="*this">{{range}}</view>
+        </view>
+      </block>
+    </view>
+    <view class="summary-note" wx:if="{{currentPeriod}}">当前时段：<text class="current-period">{{currentPeriod.text}}</text>，电价：<text class="current-price">¥{{currentPeriod.price}}/kWh</text></view>
+  </view>
+
+  <!-- 策略列表 -->
+  <view class="section-title">电价策略列表</view>
+
+  <view class="strategy-list">
+    <block wx:if="{{strategyList.length > 0}}">
+      <view
+        class="strategy-card"
+        wx:for="{{strategyList}}"
+        wx:key="id"
+      >
+        <view class="strategy-top">
+          <view class="strategy-badge type-{{item.periodType}}">{{item.periodText}}</view>
+          <view class="strategy-default-tag" wx:if="{{item.isDefault}}">默认</view>
+        </view>
+
+        <view class="strategy-body">
+          <view class="strategy-info-item">
+            <text class="strategy-info-label">时段</text>
+            <text class="strategy-info-value">{{item.startTime}} — {{item.endTime}}</text>
+          </view>
+          <view class="strategy-info-item">
+            <text class="strategy-info-label">电价</text>
+            <text class="strategy-info-value price">¥{{item.price}} / kWh</text>
+          </view>
+        </view>
+
+        <view class="strategy-actions">
+          <button
+            wx:if="{{!item.isDefault}}"
+            class="s-btn s-btn-default"
+            bindtap="setDefault"
+            data-id="{{item.id}}"
+          >设为默认</button>
+          <button
+            wx:else
+            class="s-btn s-btn-default disabled"
+            disabled
+          >当前默认</button>
+          <button class="s-btn s-btn-edit" bindtap="editStrategy" data-id="{{item.id}}">编辑</button>
+          <button class="s-btn s-btn-del" bindtap="deleteStrategy" data-id="{{item.id}}">删除</button>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty-state" wx:else>
+      <text class="empty-text">暂无电价策略，点击下方按钮添加</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button class="add-btn" bindtap="addStrategy">+ 新增策略</button>
+    <button class="nav-btn-bar" bindtap="goBack">返回上一页</button>
+    <button class="nav-btn-bar back-home" bindtap="goBackHome">返回首页</button>
+  </view>
+
+  <!-- 弹窗 -->
+  <view class="modal-mask" wx:if="{{showModal}}" catchtap="closeModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-title">{{editingId ? '编辑策略' : '新增策略'}}</view>
+
+      <view class="form-item">
+        <view class="form-label">时段类型</view>
+        <picker
+          mode="selector"
+          range="{{periodOptions}}"
+          value="{{form.periodIndex}}"
+          bindchange="onPeriodChange"
+        >
+          <view class="picker-box">{{periodOptions[form.periodIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">开始时间</view>
+        <picker mode="time" value="{{form.startTime}}" bindchange="onStartTimeChange">
+          <view class="picker-box">{{form.startTime || '点击选择'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">结束时间</view>
+        <picker mode="time" value="{{form.endTime}}" bindchange="onEndTimeChange">
+          <view class="picker-box">{{form.endTime || '点击选择'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">电价 (元/kWh)</view>
+        <input
+          class="form-input"
+          type="digit"
+          placeholder="请输入电价"
+          value="{{form.price}}"
+          bindinput="onPriceInput"
+        />
+      </view>
+
+      <view class="modal-btns">
+        <button class="modal-btn cancel" bindtap="closeModal">取消</button>
+        <button class="modal-btn confirm" bindtap="saveStrategy">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

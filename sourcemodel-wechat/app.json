@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/ops/home/home",
+    "pages/ops/device/device",
+    "pages/ops/deviceDetail/deviceDetail",
+    "pages/ops/alert/alert",
+    "pages/ops/my/my",
+    "pages/ops/report/report",
+    "pages/mgr/home/home",
+    "pages/mgr/priceStrategy/priceStrategy",
+    "pages/mgr/chargeStrategy/chargeStrategy",
+    "pages/mgr/revenue/revenue",
+    "pages/mgr/ranking/ranking",
+    "pages/mgr/report/export",
+    "pages/mgr/log/log",
+    "pages/mgr/my/my",
+    "pages/ops/alert/detail/detail"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1890ff",
+    "navigationBarTitleText": "中小型储能模组商业运营小程序",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#1890ff"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

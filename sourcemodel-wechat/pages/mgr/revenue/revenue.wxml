@@ -1,0 +1,57 @@
+<!--pages/mgr/revenue/revenue.wxml-->
+<view class="container">
+  <!-- 时间维度切换 -->
+  <view class="dimension-tabs card">
+    <view class="tab {{dimension === 'day' ? 'active' : ''}}" bindtap="selectDimension" data-dim="day">日</view>
+    <view class="tab {{dimension === 'week' ? 'active' : ''}}" bindtap="selectDimension" data-dim="week">周</view>
+    <view class="tab {{dimension === 'month' ? 'active' : ''}}" bindtap="selectDimension" data-dim="month">月</view>
+  </view>
+
+  <!-- 设备筛选 -->
+  <view class="filter-row card">
+    <view class="filter-label">设备筛选</view>
+    <picker mode="selector" range="{{deviceOptions}}" value="{{deviceIndex}}" bindchange="onDeviceChange">
+      <view class="picker-box">{{deviceOptions[deviceIndex]}}</view>
+    </picker>
+  </view>
+
+  <!-- 总收益 -->
+  <view class="summary-card">
+    <view class="summary-label">总收益</view>
+    <view class="summary-value">¥{{totalRevenue}}</view>
+    <view class="summary-period">{{periodText}}</view>
+  </view>
+
+  <!-- 收益折线图 -->
+  <view class="chart-card card">
+    <view class="card-title">收益趋势</view>
+    <view class="chart-area">
+      <canvas type="2d" id="chartCanvas" class="chart-canvas"></canvas>
+    </view>
+  </view>
+
+  <!-- 收益明细 -->
+  <view class="card">
+    <view class="card-title">收益明细</view>
+    <view class="detail-list">
+      <block wx:if="{{details.length > 0}}">
+        <view class="detail-item" wx:for="{{details}}" wx:key="id">
+          <view class="detail-top">
+            <view class="detail-device">{{item.deviceName}}</view>
+            <view class="detail-amount">¥{{item.amount}}</view>
+          </view>
+          <view class="detail-bottom">
+            <view class="detail-date">{{item.date}}</view>
+            <view class="detail-energy">充电 {{item.charge}}kWh · 放电 {{item.discharge}}kWh</view>
+          </view>
+        </view>
+      </block>
+      <view class="empty-state" wx:else>
+        <text>暂无收益数据</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部导航 -->
+  <nav-buttons showHome="{{true}}" showBack="{{true}}" />
+</view>

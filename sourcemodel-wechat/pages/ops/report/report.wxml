@@ -1,0 +1,45 @@
+<!--pages/ops/report/report.wxml-->
+<view class="container">
+  <!-- 报表导出 -->
+  <view class="export-card card">
+    <view class="card-title">导出运维报告</view>
+    <view class="export-options">
+      <view class="export-item">
+        <view class="export-info">
+          <view class="export-name">运维周报</view>
+          <view class="export-desc">包含本周设备运行、告警统计</view>
+        </view>
+        <button class="export-btn" bindtap="exportReport" data-type="weekly">
+          导出周报
+        </button>
+      </view>
+      <view class="divider"></view>
+      <view class="export-item">
+        <view class="export-info">
+          <view class="export-name">运维月报</view>
+          <view class="export-desc">包含本月设备运行、告警统计</view>
+        </view>
+        <button class="export-btn" bindtap="exportReport" data-type="monthly">
+          导出月报
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最近生成时间 -->
+  <view class="last-gen-card card">
+    <view class="card-title">最近生成记录</view>
+    <view class="last-gen-item" wx:if="{{lastReportTime}}">
+      <view class="gen-label">最近生成时间</view>
+      <view class="gen-time">{{lastReportTime}}</view>
+    </view>
+    <view class="empty-state" wx:else>
+      <view class="empty-text">暂无生成记录</view>
+    </view>
+  </view>
+
+  <!-- 返回按钮 -->
+  <view class="back-section">
+    <button class="back-btn" bindtap="goBack">返回</button>
+  </view>
+</view>

@@ -1,0 +1,4 @@
+<view class="nav-buttons">
+  <button wx:if="{{showBack}}" class="nav-btn nav-back" bindtap="onBack">返回上一页</button>
+  <button wx:if="{{showHome}}" class="nav-btn nav-home" bindtap="onHome">返回首页</button>
+</view>

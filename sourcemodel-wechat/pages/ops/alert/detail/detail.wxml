@@ -1,0 +1,50 @@
+<!--pages/ops/alert/detail/detail.wxml-->
+<view class="container">
+  <!-- 告警基本信息 -->
+  <view class="info-card card">
+    <view class="info-header">
+      <view class="alert-type {{alertInfo.level === 'critical' ? 'text-danger' : 'text-warning'}}">
+        {{alertInfo.type}}
+      </view>
+      <view class="alert-level level-{{alertInfo.level}}">
+        {{alertInfo.levelText}}
+      </view>
+    </view>
+    <view class="info-list">
+      <view class="info-item">
+        <view class="info-label">设备名称</view>
+        <view class="info-value">{{alertInfo.deviceName}}</view>
+      </view>
+      <view class="info-item">
+        <view class="info-label">发生时间</view>
+        <view class="info-value">{{alertInfo.time}}</view>
+      </view>
+      <view class="info-item">
+        <view class="info-label">当前状态</view>
+        <view class="info-value status-{{alertInfo.status}}">{{alertInfo.statusText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 告警详情 -->
+  <view class="detail-card card">
+    <view class="card-title">告警详情</view>
+    <view class="detail-content">{{alertInfo.description}}</view>
+  </view>
+
+  <!-- 处理建议 -->
+  <view class="suggestion-card card">
+    <view class="card-title">处理建议</view>
+    <view class="suggestion-content">{{alertInfo.suggestion}}</view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-section" wx:if="{{alertInfo.status === 'pending'}}">
+    <button class="action-btn confirm" bindtap="handleConfirm">确认告警</button>
+    <button class="action-btn resolve" bindtap="handleResolve">解决告警</button>
+  </view>
+
+  <view class="action-section" wx:if="{{alertInfo.status === 'confirmed'}}">
+    <button class="action-btn resolve" bindtap="handleResolve">解决告警</button>
+  </view>
+</view>

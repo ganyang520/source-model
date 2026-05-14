@@ -1,0 +1,254 @@
+<!-- pages/ops/home/home.wxml -->
+<view class="page-wrapper">
+
+  <!-- 遮罩层，点击关闭侧边栏 -->
+  <view class="overlay {{sidebarVisible ? 'show' : ''}}" bindtap="onToggleSidebar"></view>
+
+  <!-- 左侧导航抽屉 -->
+  <view class="sidebar {{sidebarVisible ? 'open' : ''}}">
+    <view class="sidebar-header">
+      <view class="sidebar-logo">⚡</view>
+      <view class="sidebar-title">运维中心</view>
+    </view>
+
+    <view class="sidebar-menu">
+      <view class="menu-item active" bindtap="onNavTo" data-page="home">
+        <view class="menu-icon">🏠</view>
+        <view class="menu-text">首页</view>
+      </view>
+      <view class="menu-item" bindtap="onNavTo" data-page="my">
+        <view class="menu-icon">👤</view>
+        <view class="menu-text">个人中心</view>
+      </view>
+      <view class="menu-item" bindtap="onNavTo" data-page="device">
+        <view class="menu-icon">🔧</view>
+        <view class="menu-text">设备列表</view>
+      </view>
+      <view class="menu-item" bindtap="onNavTo" data-page="alert">
+        <view class="menu-icon">⚠️</view>
+        <view class="menu-text">告警列表</view>
+      </view>
+      <view class="menu-item" bindtap="onNavTo" data-page="report">
+        <view class="menu-icon">📊</view>
+        <view class="menu-text">运维报表</view>
+      </view>
+    </view>
+
+    <view class="sidebar-footer">
+      <view class="menu-item logout" bindtap="onLogout">
+        <view class="menu-icon">🚪</view>
+        <view class="menu-text">退出登录</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <view class="main-content">
+    <!-- 侧边栏切换按钮 -->
+    <view class="toggle-btn" bindtap="onToggleSidebar">
+      <view class="toggle-line"></view>
+      <view class="toggle-line"></view>
+      <view class="toggle-line"></view>
+    </view>
+
+    <!-- 顶部卡片区域 -->
+    <view class="cards-section">
+      <view class="card">
+        <view class="card-title">未处理告警</view>
+        <view class="card-value {{alarmData.unhandled > 0 ? 'warning' : ''}}">{{alarmData.unhandled}}</view>
+      </view>
+      <view class="card">
+        <view class="card-title">在线设备</view>
+        <view class="card-value success">{{alarmData.online}}</view>
+      </view>
+      <view class="card">
+        <view class="card-title">离线设备</view>
+        <view class="card-value error">{{alarmData.offline}}</view>
+      </view>
+    </view>
+
+    <!-- 实时运行参数卡片 -->
+    <view class="section-title">实时运行参数</view>
+    <view class="params-card">
+      <view class="param-item">
+        <view class="param-label">系统频率</view>
+        <view class="param-value">{{params.frequency}} Hz</view>
+        <view class="param-status {{params.frequencyStatus}}">{{params.frequencyText}}</view>
+      </view>
+      <view class="param-item">
+        <view class="param-label">总功率</view>
+        <view class="param-value">{{params.power}} kW</view>
+        <view class="param-status {{params.powerStatus}}">{{params.powerText}}</view>
+      </view>
+      <view class="param-item">
+        <view class="param-label">储能SOC</view>
+        <view class="param-value">{{params.soc}}%</view>
+        <view class="param-status {{params.socStatus}}">{{params.socText}}</view>
+      </view>
+      <view class="param-item last-item">
+        <view class="param-label">电池温度</view>
+        <view class="param-value">{{params.temperature}}℃</view>
+        <view class="param-status {{params.temperatureStatus}}">{{params.temperatureText}}</view>
+      </view>
+    </view>
+
+    <!-- 设备分类列表 -->
+    <view class="section-title">设备分类</view>
+
+    <!-- 正常运行 -->
+    <view class="section-card">
+      <view class="section-header" bindtap="onToggleSection" data-section="running">
+        <view class="section-header-left">
+          <view class="section-icon icon-running">✓</view>
+          <view class="section-name">正常运行</view>
+          <view class="section-badge">{{deviceLists.running.length}}</view>
+        </view>
+        <view class="section-arrow {{expandedSections.running ? 'expanded' : ''}}">▼</view>
+      </view>
+      <view class="section-body" wx:if="{{expandedSections.running}}">
+        <block wx:for="{{deviceLists.running}}" wx:key="deviceCode">
+          <view class="device-item" bindtap="onDeviceTap" data-device-code="{{item.deviceCode}}">
+            <view class="device-item-left">
+              <view class="device-item-name">{{item.deviceName}}</view>
+              <view class="device-item-code">{{item.deviceCode}}</view>
+            </view>
+            <view class="device-item-right">
+              <view class="device-metrics">
+                <text class="metric">SOC {{item.soc}}%</text>
+                <text class="metric">{{item.power}}kW</text>
+                <text class="metric">{{item.temperature}}℃</text>
+              </view>
+              <view class="device-soc-bar">
+                <view class="soc-fill" style="width: {{item.soc}}%; background: {{item.soc < 20 ? '#f5222d' : item.soc < 50 ? '#faad14' : '#52c41a'}}"></view>
+              </view>
+            </view>
+            <view class="device-arrow">></view>
+          </view>
+        </block>
+        <view wx:if="{{deviceLists.running.length === 0}}" class="no-data">暂无正常运行设备</view>
+      </view>
+    </view>
+
+    <!-- 告警/停机 -->
+    <view class="section-card">
+      <view class="section-header alert-header" bindtap="onToggleSection" data-section="alertStop">
+        <view class="section-header-left">
+          <view class="section-icon icon-alert">!</view>
+          <view class="section-name">告警/停机</view>
+          <view class="section-badge badge-alert">{{deviceLists.alertStop.length}}</view>
+        </view>
+        <view class="section-arrow {{expandedSections.alertStop ? 'expanded' : ''}}">▼</view>
+      </view>
+      <view class="section-body" wx:if="{{expandedSections.alertStop}}">
+        <block wx:for="{{deviceLists.alertStop}}" wx:key="deviceCode">
+          <view class="device-item" bindtap="onDeviceTap" data-device-code="{{item.deviceCode}}">
+            <view class="device-item-left">
+              <view class="device-item-name">{{item.deviceName}}</view>
+              <view class="device-item-code">{{item.deviceCode}}</view>
+              <view class="device-status-tag {{item.status === 3 ? 'tag-alert' : 'tag-stop'}}">{{item.status === 3 ? '告警' : '停机'}}</view>
+            </view>
+            <view class="device-item-right">
+              <view class="device-metrics">
+                <text class="metric">SOC {{item.soc}}%</text>
+                <text class="metric">{{item.power}}kW</text>
+                <text class="metric">{{item.temperature}}℃</text>
+              </view>
+            </view>
+            <view class="device-arrow">></view>
+          </view>
+        </block>
+        <view wx:if="{{deviceLists.alertStop.length === 0}}" class="no-data">暂无告警或停机设备</view>
+      </view>
+    </view>
+
+    <!-- 充电中 -->
+    <view class="section-card">
+      <view class="section-header charge-header" bindtap="onToggleSection" data-section="charging">
+        <view class="section-header-left">
+          <view class="section-icon icon-charging">↑</view>
+          <view class="section-name">充电中</view>
+          <view class="section-badge badge-charging">{{deviceLists.charging.length}}</view>
+        </view>
+        <view class="section-arrow {{expandedSections.charging ? 'expanded' : ''}}">▼</view>
+      </view>
+      <view class="section-body" wx:if="{{expandedSections.charging}}">
+        <block wx:for="{{deviceLists.charging}}" wx:key="deviceCode">
+          <view class="device-item" bindtap="onDeviceTap" data-device-code="{{item.deviceCode}}">
+            <view class="device-item-left">
+              <view class="device-item-name">{{item.deviceName}}</view>
+              <view class="device-item-code">{{item.deviceCode}}</view>
+              <view class="device-status-tag tag-charging">充电</view>
+            </view>
+            <view class="device-item-right">
+              <view class="device-metrics">
+                <text class="metric">SOC {{item.soc}}%</text>
+                <text class="metric">{{item.power}}kW</text>
+                <text class="metric">{{item.temperature}}℃</text>
+              </view>
+            </view>
+            <view class="device-arrow">></view>
+          </view>
+        </block>
+        <view wx:if="{{deviceLists.charging.length === 0}}" class="no-data">暂无充电设备</view>
+      </view>
+    </view>
+
+    <!-- 放电中 -->
+    <view class="section-card">
+      <view class="section-header discharge-header" bindtap="onToggleSection" data-section="discharging">
+        <view class="section-header-left">
+          <view class="section-icon icon-discharging">↓</view>
+          <view class="section-name">放电中</view>
+          <view class="section-badge badge-discharging">{{deviceLists.discharging.length}}</view>
+        </view>
+        <view class="section-arrow {{expandedSections.discharging ? 'expanded' : ''}}">▼</view>
+      </view>
+      <view class="section-body" wx:if="{{expandedSections.discharging}}">
+        <block wx:for="{{deviceLists.discharging}}" wx:key="deviceCode">
+          <view class="device-item" bindtap="onDeviceTap" data-device-code="{{item.deviceCode}}">
+            <view class="device-item-left">
+              <view class="device-item-name">{{item.deviceName}}</view>
+              <view class="device-item-code">{{item.deviceCode}}</view>
+              <view class="device-status-tag tag-discharging">放电</view>
+            </view>
+            <view class="device-item-right">
+              <view class="device-metrics">
+                <text class="metric">SOC {{item.soc}}%</text>
+                <text class="metric">{{item.power}}kW</text>
+                <text class="metric">{{item.temperature}}℃</text>
+              </view>
+            </view>
+            <view class="device-arrow">></view>
+          </view>
+        </block>
+        <view wx:if="{{deviceLists.discharging.length === 0}}" class="no-data">暂无放电设备</view>
+      </view>
+    </view>
+
+    <!-- 异常告警列表 -->
+    <view class="section-title">异常告警</view>
+    <view class="alert-list">
+      <block wx:for="{{alertList}}" wx:key="id">
+        <view class="alert-item" bindtap="onAlertTap" data-alert="{{item}}">
+          <view class="alert-header">
+            <view class="alert-device">{{item.deviceName}}</view>
+            <view class="alert-time">{{item.time}}</view>
+          </view>
+          <view class="alert-body">
+            <view class="alert-type {{item.level === '严重' ? 'critical' : item.level === '警告' ? 'warning' : ''}}">
+              {{item.type}}
+            </view>
+            <view class="alert-desc">{{item.description}}</view>
+          </view>
+          <view class="alert-footer">
+            <text class="alert-level">{{item.level}}</text>
+            <icon type="arrow" size="14" color="#999"></icon>
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{alertList.length === 0}}" class="no-data">
+        <text>暂无异常告警</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,128 @@
+<!--pages/mgr/chargeStrategy/chargeStrategy.wxml-->
+<view class="container">
+  <!-- 概览卡片 -->
+  <view class="summary-card">
+    <view class="summary-row">
+      <block wx:for="{{strategyList}}" wx:key="id">
+        <view class="summary-item mode-{{item.mode}}">
+          <view class="summary-tag">{{item.modeText}}</view>
+          <view class="summary-time">充电 {{item.chargeStart}}-{{item.chargeEnd}}</view>
+          <view class="summary-time">放电 {{item.dischargeStart}}-{{item.dischargeEnd}}</view>
+          <view class="summary-soc">SOC ≥ {{item.minSoc}}%</view>
+        </view>
+      </block>
+    </view>
+    <view class="summary-note" wx:if="{{strategyList.length === 0}}">暂无充放电策略，点击下方按钮添加</view>
+  </view>
+
+  <!-- 策略列表 -->
+  <view class="section-title">充放电策略列表</view>
+
+  <view class="strategy-list">
+    <block wx:if="{{strategyList.length > 0}}">
+      <view
+        class="strategy-card"
+        wx:for="{{strategyList}}"
+        wx:key="id"
+      >
+        <view class="strategy-top">
+          <view class="strategy-badge mode-{{item.mode}}">{{item.modeText}}</view>
+        </view>
+
+        <view class="strategy-body">
+          <view class="strategy-info-item">
+            <text class="strategy-info-label">充电时段</text>
+            <text class="strategy-info-value">{{item.chargeStart}} — {{item.chargeEnd}}</text>
+          </view>
+          <view class="strategy-info-item">
+            <text class="strategy-info-label">放电时段</text>
+            <text class="strategy-info-value">{{item.dischargeStart}} — {{item.dischargeEnd}}</text>
+          </view>
+          <view class="strategy-info-item">
+            <text class="strategy-info-label">最低SOC</text>
+            <text class="strategy-info-value soc">{{item.minSoc}}%</text>
+          </view>
+        </view>
+
+        <view class="strategy-actions">
+          <button class="s-btn s-btn-edit" bindtap="editStrategy" data-id="{{item.id}}">编辑</button>
+          <button class="s-btn s-btn-del" bindtap="deleteStrategy" data-id="{{item.id}}">删除</button>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty-state" wx:else>
+      <text class="empty-text">暂无充放电策略，点击下方按钮添加</text>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button class="add-btn" bindtap="addStrategy">+ 新增策略</button>
+    <button class="nav-btn-bar" bindtap="goBack">返回上一页</button>
+    <button class="nav-btn-bar back-home" bindtap="goBackHome">返回首页</button>
+  </view>
+
+  <!-- 弹窗 -->
+  <view class="modal-mask" wx:if="{{showModal}}" catchtap="closeModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-title">{{editingId ? '编辑策略' : '新增策略'}}</view>
+
+      <view class="form-item">
+        <view class="form-label">运行模式</view>
+        <picker
+          mode="selector"
+          range="{{modeOptions}}"
+          value="{{form.modeIndex}}"
+          bindchange="onModeChange"
+        >
+          <view class="picker-box">{{modeOptions[form.modeIndex]}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">充电开始时间</view>
+        <picker mode="time" value="{{form.chargeStart}}" bindchange="onChargeStartChange">
+          <view class="picker-box">{{form.chargeStart || '点击选择'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">充电结束时间</view>
+        <picker mode="time" value="{{form.chargeEnd}}" bindchange="onChargeEndChange">
+          <view class="picker-box">{{form.chargeEnd || '点击选择'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">放电开始时间</view>
+        <picker mode="time" value="{{form.dischargeStart}}" bindchange="onDischargeStartChange">
+          <view class="picker-box">{{form.dischargeStart || '点击选择'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">放电结束时间</view>
+        <picker mode="time" value="{{form.dischargeEnd}}" bindchange="onDischargeEndChange">
+          <view class="picker-box">{{form.dischargeEnd || '点击选择'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label">最低SOC阈值 (%)</view>
+        <input
+          class="form-input"
+          type="number"
+          placeholder="请输入最低SOC阈值"
+          value="{{form.minSoc}}"
+          bindinput="onMinSocInput"
+        />
+      </view>
+
+      <view class="modal-btns">
+        <button class="modal-btn cancel" bindtap="closeModal">取消</button>
+        <button class="modal-btn confirm" bindtap="saveStrategy">保存</button>
+      </view>
+    </view>
+  </view>
+</view>
